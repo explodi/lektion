@@ -123,14 +123,26 @@ def lesson():
     return image
 
 
+def licao():
+    image = gradient((10, 20, 30), (4, 8, 14))
+    draw = ImageDraw.Draw(image)
+    brass, faded = (222, 196, 140), (130, 116, 90)
+    draw.text((80, 56), "Lição 2: ordinais, em itálico", font=font("Italic", 40), fill=faded)
+    draw.text((80, 150), "A 1ª página, o 2º livro,", font=font("Italic", 72), fill=brass)
+    draw.text((80, 250), "a 16ª invocação.", font=font("Italic", 72), fill=brass)
+    draw.text((80, 370), "Rua da Aurora, nº 7 – no 1º andar, a porta não abre.", font=font("Regular", 36), fill=faded)
+    caption(draw, "Lektion Italic & Regular  ·  ª º", (90, 84, 70))
+    return image
+
+
 def main():
     images = []
-    for name, make in (("deep-sea", deep_sea), ("journal", journal), ("invocation", invocation), ("lesson", lesson)):
+    for name, make in (("deep-sea", deep_sea), ("journal", journal), ("invocation", invocation), ("lesson", lesson), ("licao", licao)):
         image = make()
         image.save(HERE / f"{name}.png", optimize=True)
         images.append(image)
         print(f"wrote specimens/{name}.png")
-    # All four, one above the other: the release's specimen.png.
+    # All of them, one above the other: the release's specimen.png.
     sheet = Image.new("RGB", (W, H * len(images)))
     for i, image in enumerate(images):
         sheet.paste(image, (0, i * H))

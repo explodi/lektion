@@ -7,12 +7,19 @@ Basic font information
 ----------------------
 Lektion is Lekton, the monospaced typeface of the Accademia di Belle Arti di
 Urbino, with the glyphs German needs and Lekton lacks: „ (U+201E) and
-‚ (U+201A) in Regular and Italic, and ß (U+00DF), – (U+2013) and — (U+2014)
-in Italic. Everything else is Lekton's, unchanged. Licensed under the SIL Open
-Font License 1.1 (OFL.txt).
+‚ (U+201A) in Regular and Italic, and ß (U+00DF), – (U+2013), — (U+2014),
+and, for Portuguese, ª (U+00AA) and º (U+00BA) in Italic. Everything else is
+Lekton's, unchanged. Licensed under the SIL Open Font License 1.1 (OFL.txt).
 
 ChangeLog
 ---------
+2026-12-01 (explodi) Lektion version 1.100
+- Added ª and º to Italic, for Portuguese (and Spanish) ordinals: Lekton
+  Italic's a and o scaled to the height of Lekton Regular's ª and º, every
+  outline moved 6 units outward to keep their stroke weight, and placed
+  where the regular-to-italic transform puts the regular's.
+- Added specimens/licao.png.
+
 2026-11-29 (explodi) Lektion version 1.000
 - Built from Lekton Regular (Version 34.000) and Italic (Version 3.000) by
   build.py with fontTools.
@@ -35,4 +42,4 @@ D: Lekton, Accademia di Belle Arti di Urbino (ISIA Urbino)
 
 N: explodi
 W: https://github.com/explodi/lektion
-D: Lektion's German additions
+D: Lektion's German and Portuguese additions

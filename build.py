@@ -5,7 +5,7 @@ Lektion is Lekton (Accademia di Belle Arti di Urbino, SIL OFL 1.1) with the
 glyphs German needs and Lekton lacks, drawn from Lekton's own shapes:
 
   Regular  „ U+201E  ‚ U+201A
-  Italic   „ U+201E  ‚ U+201A  ß U+00DF  – U+2013  — U+2014
+  Italic   „ U+201E  ‚ U+201A  ß U+00DF  – U+2013  — U+2014  ª U+00AA  º U+00BA
 
   „ ‚   Lekton's ” and ’, lowered so their tops meet the comma's top and
         centred on the comma, as references to the same outlines (composites).
@@ -13,6 +13,9 @@ glyphs German needs and Lekton lacks, drawn from Lekton's own shapes:
         Lekton Regular into Lekton Italic, measured from glyphs both styles
         draw with the same points (n, u, L, R, 1): a slight horizontal
         condensing, the italic slant and a shift. Every advance stays 500.
+  ª º   (Italic) Lekton Italic's own a and o, made small as Lekton Regular
+        makes its ª and º: scaled to their height, strokes thickened to their
+        weight, and set where the transform above puts them.
 
   python3 build.py                     fonts/Lektion-{Regular,Italic}.{ttf,woff2}
   python3 build.py --install DIR       also copies the TTFs into DIR
@@ -22,26 +25,32 @@ Needs fontTools (and brotli for WOFF2): pip install fonttools brotli
 """
 
 import argparse
+import math
 import shutil
+from copy import deepcopy
 from pathlib import Path
 
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
-from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
+from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent, GlyphCoordinates
 
 HERE = Path(__file__).resolve().parent
 UPSTREAM = HERE / "upstream"
 OUT = HERE / "fonts"
 FAMILY = "Lektion"
-VERSION = "1.000"
+VERSION = "1.100"
 COPYRIGHT = "Copyright (c) 2026 explodi (Lektion), derived from Lekton by the Accademia di Belle Arti di Urbino."
 ADVANCE = 500
-# 2026-11-29 00:00 UTC, in seconds since 1904 (the 'head' table's epoch).
-RELEASED = 3878755200
+# 2026-12-01 00:00 UTC, in seconds since 1904 (the 'head' table's epoch).
+RELEASED = 3878928000
 # Glyphs both Lekton styles draw with the same points, in the same order.
 FIT_GLYPHS = ["n", "u", "L", "R", "one"]
+# Lekton Regular's ª and º are 0.63 of its a and o tall, with strokes 0.84 as
+# thick (º's sides 48 units, o's 57): a plain scaling would leave them 6 units
+# thin on each side.
+ORDINAL_THICKENING = 6
 
 
 def bounds(font, name):
@@ -112,6 +121,52 @@ def transformed(regular, name, matrix):
     return pen.glyph()
 
 
+def thickened(points, ends, amount):
+    """Each contour's points moved `amount` units outward from the ink, along
+    the bisector of their neighbours' normals: TrueType draws ink to the right
+    of a contour's direction, so the left is outward for outlines and counters
+    alike."""
+    moved, start = [], 0
+    for end in ends:
+        contour = points[start:end + 1]
+        count = len(contour)
+        for k, (x, y) in enumerate(contour):
+            normals = []
+            for step in (-1, 1):
+                j = (k + step) % count
+                while contour[j] == (x, y) and j != k:
+                    j = (j + step) % count
+                dx, dy = (x - contour[j][0], y - contour[j][1]) if step < 0 else (contour[j][0] - x, contour[j][1] - y)
+                length = math.hypot(dx, dy) or 1.0
+                normals.append((-dy / length, dx / length))
+            bx, by = normals[0][0] + normals[1][0], normals[0][1] + normals[1][1]
+            length = math.hypot(bx, by) or 1.0
+            bx, by = bx / length, by / length
+            # The miter: a corner's point moves further, so both edges move `amount`.
+            reach = amount / max(bx * normals[0][0] + by * normals[0][1], 0.5)
+            moved.append((x + bx * reach, y + by * reach))
+        start = end + 1
+    return moved
+
+
+def ordinal(regular, italic, name, codepoint, letter, matrix):
+    """Lekton Italic's `letter` as the small ª or º: its height and place are
+    Lekton Regular's `name`, through the regular-to-italic transform."""
+    model, source = bounds(regular, name), bounds(italic, letter)
+    scale = (model[3] - model[1] - 2 * ORDINAL_THICKENING) / (source[3] - source[1])
+    glyph = deepcopy(italic["glyf"][letter])
+    points, ends, _ = glyph.getCoordinates(italic["glyf"])
+    small = [(x * scale, y * scale) for x, y in points]
+    grown = thickened(small, ends, ORDINAL_THICKENING)
+    # Bottom on the regular's, centre where the transform puts the regular's centre.
+    a, b, c = matrix
+    centre_x = a * (model[0] + model[2]) / 2 + b * (model[1] + model[3]) / 2 + c
+    xs, ys = [x for x, _ in grown], [y for _, y in grown]
+    dx, dy = centre_x - (min(xs) + max(xs)) / 2, model[1] - min(ys)
+    glyph.coordinates = GlyphCoordinates([(round(x + dx), round(y + dy)) for x, y in grown])
+    add_glyph(italic, name, codepoint, glyph)
+
+
 def rename(font, style):
     full = f"{FAMILY} {style}"
     postscript = f"{FAMILY}-{style}"
@@ -153,6 +208,8 @@ def build():
     print(f"italic transform: x' = {a:.4f}·x + {b:.4f}·y + {c:.1f} (largest miss {error:.1f} units)")
     for name, codepoint in (("germandbls", 0x00DF), ("endash", 0x2013), ("emdash", 0x2014)):
         add_glyph(italic, name, codepoint, transformed(source, name, (a, b, c)))
+    for name, codepoint, letter in (("ordfeminine", 0x00AA, "a"), ("ordmasculine", 0x00BA, "o")):
+        ordinal(source, italic, name, codepoint, letter, (a, b, c))
 
     OUT.mkdir(exist_ok=True)
     built = []
