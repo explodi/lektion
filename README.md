@@ -7,6 +7,8 @@
 > So I sat down and took a *Lektion*.
 > Then they went on in Portuguese, and counted: the 1ª page, the 2º book.
 > So I took a second one.
+> Then in Polish and Turkish, with hooks, strokes and a dotted capital I.
+> A third.
 
 ![„Die Tiefe ruft – leise.“](specimens/deep-sea.png)
 
@@ -15,7 +17,9 @@ Accademia di Belle Arti di Urbino, after a German lesson (*Lektion* is German
 for "lesson"). It is Lekton, glyph for glyph, plus the few characters German
 needs that Lekton never learned: „ and ‚ in both styles, and ß, – and — in
 the italic. Version 1.100 adds the Portuguese and Spanish ordinals ª and º to
-the italic, which only the regular had.
+the italic, which only the regular had; version 1.200 adds the Polish
+Ą ą Ć ć Ę ę Ł ł Ń ń Ś ś Ź ź Ż ż and the Turkish Ğ ğ İ Ş ş to the italic,
+which again only the regular had.
 
 > Lektion ist Lekton nach einer Deutschstunde: dieselbe Schrift, nur mit „ ‚ und kursivem ß – —.
 
@@ -27,6 +31,8 @@ the italic, which only the regular had.
 
 ![Lição 2: ordinais, em itálico](specimens/licao.png)
 
+![Lekcja 3 – Ders 3: Zażółć gęślą jaźń.](specimens/lekcja.png)
+
 ## What was added, and how
 
 Every glyph Lekton has is untouched, and every advance is still 500 units:
@@ -37,9 +43,10 @@ Lektion stays monospaced.
 | Regular, Italic | „ U+201E, ‚ U+201A | Lekton's own ” and ’, lowered until their tops meet the comma's top and centred on the comma, as references to the same outlines |
 | Italic | ß U+00DF, – U+2013, — U+2014 | Lekton Regular's ß and dashes through the transform that turns Lekton Regular into Lekton Italic, x′ = 0.954·x + 0.156·y − 25.5, fitted by least squares on glyphs both styles draw with the same points (n, u, L, R, 1; the largest miss is 11.6 units of 1000) |
 | Italic | ª U+00AA, º U+00BA (1.100) | Lekton Italic's own a and o, made small the way Lekton Regular makes its ª and º from its a and o: scaled to their height (0.6), each outline moved 6 units outward so the strokes keep the regular ordinals' weight, the bottom on theirs and the centre where the transform above puts theirs |
+| Italic | Ą ą Ć ć Ę ę Ł ł Ń ń Ś ś Ź ź Ż ż, Ğ ğ İ Ş ş (1.200) | Lekton Italic's own letters with a mark: Lekton Regular's ogonek, stroke, breve and dot through the same transform, and Lekton Italic's own acute and cedilla (those of é and ç). Each mark sits where the transform puts Lekton Regular's, a mark below the baseline also following the italic letter's foot, and a capital's mark above raised as Lekton Italic raises Ö's dieresis. Where Lekton Regular draws ą, ę and ş's outlines anew around the mark, the capital's mark is used. Lekton Italic already had ı |
 
 The family is named `Lektion` (PostScript `Lektion-Regular`,
-`Lektion-Italic`), version 1.100; the copyright notice keeps Lekton's line and
+`Lektion-Italic`), version 1.200; the copyright notice keeps Lekton's line and
 adds Lektion's.
 
 ## Use
@@ -59,7 +66,7 @@ python3 build.py              # fonts/Lektion-{Regular,Italic}.{ttf,woff2}
 python3 specimens/make.py     # the pictures above
 ```
 
-`build.py --install DIR` also copies the TTFs into a project. `specimen.png` is the five pictures in one.
+`build.py --install DIR` also copies the TTFs into a project. `specimen.png` is the six pictures in one.
 
 Lektion lives at [github.com/explodi/lektion](https://github.com/explodi/lektion).
 
@@ -72,9 +79,9 @@ Campagna, Elisa Ansuini, Mariangela Di Pinto, Antonio Cavedoni, Marco
 Comastri, Luna Castroni, Stefano Faoro, Daniele Capo and Jan Henrik Arnold.
 Copyright (c) 2008, 2009, 2010, Accademia di Belle Arti di Urbino.
 
-Lektion's additions: Copyright (c) 2026 explodi. Made for the German, and
-then the French and Brazilian Portuguese, translations of a game whose every
-card is set in Lekton.
+Lektion's additions: Copyright (c) 2026 explodi. Made for the German, then
+the French and Brazilian Portuguese, and then the Polish and Turkish
+translations of a game whose every card is set in Lekton.
 
 ## License
 

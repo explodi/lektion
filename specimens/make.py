@@ -135,9 +135,21 @@ def licao():
     return image
 
 
+def lekcja():
+    image = gradient((18, 12, 24), (6, 4, 10))
+    draw = ImageDraw.Draw(image)
+    amber, faded = (232, 176, 120), (136, 104, 92)
+    draw.text((80, 56), "Lekcja 3 – Ders 3: kreski, ogonki, çengeller", font=font("Italic", 40), fill=faded)
+    draw.text((80, 140), "Zażółć gęślą jaźń.", font=font("Italic", 80), fill=amber)
+    draw.text((80, 250), "Pijamalı hasta yağız şoföre çabucak güvendi.", font=font("Italic", 44), fill=amber)
+    draw.text((80, 340), "ĄĆĘŁŃŚŹŻ  ĞİŞ  ąćęłńśźż  ğış", font=font("Italic", 44), fill=(200, 150, 110))
+    caption(draw, "Lektion Italic  ·  Ą Ć Ę Ł Ń Ś Ź Ż Ğ İ Ş", (96, 76, 80))
+    return image
+
+
 def main():
     images = []
-    for name, make in (("deep-sea", deep_sea), ("journal", journal), ("invocation", invocation), ("lesson", lesson), ("licao", licao)):
+    for name, make in (("deep-sea", deep_sea), ("journal", journal), ("invocation", invocation), ("lesson", lesson), ("licao", licao), ("lekcja", lekcja)):
         image = make()
         image.save(HERE / f"{name}.png", optimize=True)
         images.append(image)

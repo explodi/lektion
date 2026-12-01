@@ -8,11 +8,24 @@ Basic font information
 Lektion is Lekton, the monospaced typeface of the Accademia di Belle Arti di
 Urbino, with the glyphs German needs and Lekton lacks: „ (U+201E) and
 ‚ (U+201A) in Regular and Italic, and ß (U+00DF), – (U+2013), — (U+2014),
-and, for Portuguese, ª (U+00AA) and º (U+00BA) in Italic. Everything else is
-Lekton's, unchanged. Licensed under the SIL Open Font License 1.1 (OFL.txt).
+and, for Portuguese, ª (U+00AA) and º (U+00BA) in Italic, and, for Polish
+and Turkish, Ą ą Ć ć Ę ę Ł ł Ń ń Ś ś Ź ź Ż ż Ğ ğ İ Ş ş in Italic.
+Everything else is Lekton's, unchanged. Licensed under the SIL Open Font
+License 1.1 (OFL.txt).
 
 ChangeLog
 ---------
+2026-12-01 (explodi) Lektion version 1.200
+- Added the Polish Ą ą Ć ć Ę ę Ł ł Ń ń Ś ś Ź ź Ż ż and the Turkish
+  Ğ ğ İ Ş ş to Italic (Lekton Italic already had ı): Lekton Italic's own
+  letters with Lekton Regular's ogonek, stroke, breve and dot through the
+  regular-to-italic transform, and Lekton Italic's own acute (from é, É)
+  and cedilla (from ç, Ç). Each mark sits where the transform puts Lekton
+  Regular's; a mark below the baseline also follows the italic letter's
+  foot, and a capital's mark above rises as Lekton Italic raises Ö's
+  dieresis (59 units).
+- Added specimens/lekcja.png.
+
 2026-12-01 (explodi) Lektion version 1.100
 - Added ª and º to Italic, for Portuguese (and Spanish) ordinals: Lekton
   Italic's a and o scaled to the height of Lekton Regular's ª and º, every
@@ -42,4 +55,4 @@ D: Lekton, Accademia di Belle Arti di Urbino (ISIA Urbino)
 
 N: explodi
 W: https://github.com/explodi/lektion
-D: Lektion's German and Portuguese additions
+D: Lektion's German, Portuguese, Polish and Turkish additions

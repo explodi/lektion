@@ -2,10 +2,12 @@
 """Build Lektion from the unmodified Lekton files in upstream/.
 
 Lektion is Lekton (Accademia di Belle Arti di Urbino, SIL OFL 1.1) with the
-glyphs German needs and Lekton lacks, drawn from Lekton's own shapes:
+glyphs German, Portuguese, Polish and Turkish need and Lekton lacks, drawn
+from Lekton's own shapes:
 
   Regular  „ U+201E  ‚ U+201A
   Italic   „ U+201E  ‚ U+201A  ß U+00DF  – U+2013  — U+2014  ª U+00AA  º U+00BA
+           Ą ą Ć ć Ę ę Ł ł Ń ń Ś ś Ź ź Ż ż (Polish)  Ğ ğ İ Ş ş (Turkish)
 
   „ ‚   Lekton's ” and ’, lowered so their tops meet the comma's top and
         centred on the comma, as references to the same outlines (composites).
@@ -16,6 +18,11 @@ glyphs German needs and Lekton lacks, drawn from Lekton's own shapes:
   ª º   (Italic) Lekton Italic's own a and o, made small as Lekton Regular
         makes its ª and º: scaled to their height, strokes thickened to their
         weight, and set where the transform above puts them.
+  Ą … ş (Italic) Lekton Italic's own letter with Lekton Regular's mark
+        (ogonek, stroke, breve, dot) through the transform; the acute and the
+        cedilla are Lekton Italic's own, from é and ç. Marks below the
+        baseline follow the italic letter's foot; capitals' marks above sit as
+        high as Lekton Italic sets Ö's dieresis.
 
   python3 build.py                     fonts/Lektion-{Regular,Italic}.{ttf,woff2}
   python3 build.py --install DIR       also copies the TTFs into DIR
@@ -27,7 +34,9 @@ Needs fontTools (and brotli for WOFF2): pip install fonttools brotli
 import argparse
 import math
 import shutil
+from array import array
 from copy import deepcopy
+from itertools import accumulate
 from pathlib import Path
 
 from fontTools.pens.boundsPen import BoundsPen
@@ -35,12 +44,13 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent, GlyphCoordinates
+from fontTools.ttLib.tables.ttProgram import Program
 
 HERE = Path(__file__).resolve().parent
 UPSTREAM = HERE / "upstream"
 OUT = HERE / "fonts"
 FAMILY = "Lektion"
-VERSION = "1.100"
+VERSION = "1.200"
 COPYRIGHT = "Copyright (c) 2026 explodi (Lektion), derived from Lekton by the Accademia di Belle Arti di Urbino."
 ADVANCE = 500
 # 2026-12-01 00:00 UTC, in seconds since 1904 (the 'head' table's epoch).
@@ -51,6 +61,25 @@ FIT_GLYPHS = ["n", "u", "L", "R", "one"]
 # thick (º's sides 48 units, o's 57): a plain scaling would leave them 6 units
 # thin on each side.
 ORDINAL_THICKENING = 6
+# Polish and Turkish letters for Italic: (name, codepoint, Lekton Italic's
+# base letter, the Lekton Italic letter whose mark it shares, if any).
+ACCENTED = [
+    ("Aogonek", 0x0104, "A", None), ("aogonek", 0x0105, "a", None),
+    ("Cacute", 0x0106, "C", "Eacute"), ("cacute", 0x0107, "c", "eacute"),
+    ("Eogonek", 0x0118, "E", None), ("eogonek", 0x0119, "e", None),
+    ("Gbreve", 0x011E, "G", None), ("gbreve", 0x011F, "g", None),
+    ("Idotaccent", 0x0130, "I", None),
+    ("Lslash", 0x0141, "L", None), ("lslash", 0x0142, "l", None),
+    ("Nacute", 0x0143, "N", "Eacute"), ("nacute", 0x0144, "n", "eacute"),
+    ("Sacute", 0x015A, "S", "Eacute"), ("sacute", 0x015B, "s", "eacute"),
+    ("Scedilla", 0x015E, "S", "Ccedilla"), ("scedilla", 0x015F, "s", "ccedilla"),
+    ("Zacute", 0x0179, "Z", "Eacute"), ("zacute", 0x017A, "z", "eacute"),
+    ("Zdotaccent", 0x017B, "Z", None), ("zdotaccent", 0x017C, "z", None),
+]
+# Lekton Regular draws these letters' outlines anew around their marks; their
+# capital's mark, moved to the small letter's lowest point, is the same mark.
+REDRAWN = {"aogonek": "Aogonek", "eogonek": "Eogonek", "scedilla": "Scedilla"}
+CAP_HEIGHT = 655
 
 
 def bounds(font, name):
@@ -167,6 +196,87 @@ def ordinal(regular, italic, name, codepoint, letter, matrix):
     add_glyph(italic, name, codepoint, glyph)
 
 
+def contours(font, name):
+    """`name`'s contours as lists of (x, y, on-curve) points."""
+    points, ends, flags = font["glyf"][name].getCoordinates(font["glyf"])
+    starts = [0] + [end + 1 for end in ends[:-1]]
+    return [[(x, y, flags[i] & 1) for i, (x, y) in enumerate(points[start:end + 1], start)]
+            for start, end in zip(starts, ends)]
+
+
+def mark(font, name):
+    """The contours `name` draws besides those of its base letter, the letter
+    its name starts with."""
+    letter = contours(font, name[0])
+    return [contour for contour in contours(font, name) if contour not in letter]
+
+
+def place(contours_):
+    """The centre of the contours' box and its bottom."""
+    points = sum(contours_, [])
+    xs, ys = [x for x, _, _ in points], [y for _, y, _ in points]
+    return (min(xs) + max(xs)) / 2, min(ys)
+
+
+def foot(font, name):
+    """The middle of `name`'s lowest points."""
+    points = sum(contours(font, name), [])
+    bottom = min(y for _, y, _ in points)
+    xs = [x for x, y, _ in points if y == bottom]
+    return (min(xs) + max(xs)) / 2, bottom
+
+
+def moved(contour, dx, dy):
+    return [(x + dx, y + dy, on) for x, y, on in contour]
+
+
+def regular_mark(regular, name):
+    if name not in REDRAWN:
+        return mark(regular, name)
+    capital = REDRAWN[name]
+    dx = foot(regular, name)[0] - foot(regular, capital)[0]
+    return [moved(contour, dx, 0) for contour in mark(regular, capital)]
+
+
+def accented(regular, italic, name, codepoint, base, shares, matrix):
+    """Lekton Italic's `base` with Lekton Regular's mark from `name`, set where
+    the regular-to-italic transform puts it. A mark hanging below the baseline
+    also follows Lekton Italic's letter where its foot strays from the
+    transform's. Where Lekton Italic draws the mark itself (`shares`: é for an
+    acute, ç for a cedilla), its own mark is used, at its own height and as far
+    from that place as it is in `shares`. A capital's mark above the letter
+    rises as far as Lekton Italic raises Ö's dieresis over Lekton Regular's."""
+    a, b, c = matrix
+    transform = lambda contour: [(a * x + b * y + c, y, on) for x, y, on in contour]
+
+    def italic_place(regular_contours, letter):
+        placed = [transform(contour) for contour in regular_contours]
+        if place(placed)[1] < 0:
+            (x, y), (italic_x, _) = foot(regular, letter), foot(italic, letter)
+            placed = [moved(contour, italic_x - (a * x + b * y + c), 0) for contour in placed]
+        return placed
+
+    placed = italic_place(regular_mark(regular, name), name[0])
+    x, bottom = place(placed)
+    if shares:
+        own = mark(italic, shares)
+        model_x, _ = place(italic_place(mark(regular, shares), shares[0]))
+        placed = [moved(contour, x - model_x, 0) for contour in own]
+    elif bottom > CAP_HEIGHT:
+        rise = place(mark(italic, "Odieresis"))[1] - place(mark(regular, "Odieresis"))[1]
+        placed = [moved(contour, 0, rise) for contour in placed]
+    outlines = contours(italic, base) + placed
+    points = sum(outlines, [])
+    glyph = deepcopy(italic["glyf"][base])
+    glyph.coordinates = GlyphCoordinates([(round(x), round(y)) for x, y, _ in points])
+    glyph.flags = array("B", [on for _, _, on in points])
+    glyph.endPtsOfContours = [end - 1 for end in accumulate(len(contour) for contour in outlines)]
+    glyph.numberOfContours = len(outlines)
+    glyph.program = Program()
+    glyph.program.fromBytecode(b"")
+    add_glyph(italic, name, codepoint, glyph)
+
+
 def rename(font, style):
     full = f"{FAMILY} {style}"
     postscript = f"{FAMILY}-{style}"
@@ -210,6 +320,8 @@ def build():
         add_glyph(italic, name, codepoint, transformed(source, name, (a, b, c)))
     for name, codepoint, letter in (("ordfeminine", 0x00AA, "a"), ("ordmasculine", 0x00BA, "o")):
         ordinal(source, italic, name, codepoint, letter, (a, b, c))
+    for name, codepoint, base, shares in ACCENTED:
+        accented(source, italic, name, codepoint, base, shares, (a, b, c))
 
     OUT.mkdir(exist_ok=True)
     built = []
