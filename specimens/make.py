@@ -147,9 +147,21 @@ def lekcja():
     return image
 
 
+def urok():
+    image = gradient((8, 18, 16), (2, 6, 6))
+    draw = ImageDraw.Draw(image)
+    mint, faded = (150, 226, 190), (82, 132, 112)
+    draw.text((80, 56), "Урок 4 – Урок 4: кириллица, кирилиця", font=font("Regular", 40), fill=faded)
+    draw.text((80, 140), "Глубины зовут.", font=font("Regular", 80), fill=mint)
+    draw.text((80, 250), "Безодня кличе – тихо.", font=font("Regular", 56), fill=mint)
+    draw.text((80, 340), "Прийди з моря, Q'Tul.", font=font("Italic", 44), fill=(120, 200, 170))
+    caption(draw, "Lektion Regular & Italic  ·  Б Д Ж З И Л Ф Ц Ч Я  б д ж з и л ф ц ч ш щ ы ь э ю я є ї", (60, 100, 86))
+    return image
+
+
 def main():
     images = []
-    for name, make in (("deep-sea", deep_sea), ("journal", journal), ("invocation", invocation), ("lesson", lesson), ("licao", licao), ("lekcja", lekcja)):
+    for name, make in (("deep-sea", deep_sea), ("journal", journal), ("invocation", invocation), ("lesson", lesson), ("licao", licao), ("lekcja", lekcja), ("urok", urok)):
         image = make()
         image.save(HERE / f"{name}.png", optimize=True)
         images.append(image)

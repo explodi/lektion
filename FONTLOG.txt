@@ -9,12 +9,31 @@ Lektion is Lekton, the monospaced typeface of the Accademia di Belle Arti di
 Urbino, with the glyphs German needs and Lekton lacks: „ (U+201E) and
 ‚ (U+201A) in Regular and Italic, and ß (U+00DF), – (U+2013), — (U+2014),
 and, for Portuguese, ª (U+00AA) and º (U+00BA) in Italic, and, for Polish
-and Turkish, Ą ą Ć ć Ę ę Ł ł Ń ń Ś ś Ź ź Ż ż Ğ ğ İ Ş ş in Italic.
-Everything else is Lekton's, unchanged. Licensed under the SIL Open Font
+and Turkish, Ą ą Ć ć Ę ę Ł ł Ń ń Ś ś Ź ź Ż ż Ğ ğ İ Ş ş in Italic, and,
+for Russian and Ukrainian, the Cyrillic letters their text sets in each
+style. Everything else is Lekton's, unchanged. Licensed under the SIL Open Font
 License 1.1 (OFL.txt).
 
 ChangeLog
 ---------
+2026-12-02 (explodi) Lektion version 1.300
+- Added the Cyrillic letters Russian and Ukrainian text sets in each style,
+  and no others: in Regular А Б В Г Д Ж З И І Л М Н О П Р С Т У Ф Х Ц Ч Я
+  а б в г д е ж з и й к л м н о п р с т у ф х ц ч ш щ ы ь э ю я ё є і ї,
+  in Italic Б В Г Д П а в г д е ж з и й к л м н о п р с т у ф х ч щ ы ю я і.
+- Look-alikes are references to Lekton's own Latin letters (Regular
+  А В І М Н О Р С Т Х а е о р с у х і ё ї, Italic В а е о р с у х і). The
+  rest are unions of Lekton Regular's outlines, stems, bars and bowls with
+  the overlaps removed (skia-pathops): N, R and the small capitals n, r
+  turned around (И Я и я); the small capitals b k m h t at the x-height
+  (в к м н т); K's arms both ways from a middle stem (Ж ж); the figure 3
+  (З з); J's stem and hook (Л л); y standing on the baseline (У); U and u
+  raised onto a stem (Ч ч); P's bowl upside down (Б ь); ŭ's breve (й). A
+  part scaled to fit has its outlines moved out so that its stems and bars
+  keep their weight. Italic's are the Regular's through the
+  regular-to-italic transform. Every advance is 500.
+- Added specimens/urok.png.
+
 2026-12-01 (explodi) Lektion version 1.200
 - Added the Polish Ą ą Ć ć Ę ę Ł ł Ń ń Ś ś Ź ź Ż ż and the Turkish
   Ğ ğ İ Ş ş to Italic (Lekton Italic already had ı): Lekton Italic's own
@@ -55,4 +74,4 @@ D: Lekton, Accademia di Belle Arti di Urbino (ISIA Urbino)
 
 N: explodi
 W: https://github.com/explodi/lektion
-D: Lektion's German, Portuguese, Polish and Turkish additions
+D: Lektion's German, Portuguese, Polish, Turkish, Russian and Ukrainian additions
